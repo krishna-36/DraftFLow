@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "@tiptap/extension-underline": "^3.26.0",
+    "@tiptap/react": "^3.26.0",
+    "@tiptap/starter-kit": "^3.26.0",
+    "axios": "^1.17.0",
+    "react-router-dom": "^7.17.0",
+    "use-debounce": "^10.1.1"
+  },
+  "devDependencies": {
+    "tailwindcss": "^4.3.0"
+  }
+}

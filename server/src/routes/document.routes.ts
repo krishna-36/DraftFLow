@@ -7,7 +7,8 @@ import {
     getDocument,
     renameDocument,
     updateDocumentContent,
-    shareDocument
+    shareDocument,
+    deleteDocument
 } from "../controllers/document.controller.js";
 
 
@@ -48,6 +49,12 @@ router.post(
   "/:id/share",
   authMiddleware,
   shareDocument
+);
+
+router.delete(
+  "/:id",
+  authMiddleware,
+  deleteDocument
 );
 
 export default router;

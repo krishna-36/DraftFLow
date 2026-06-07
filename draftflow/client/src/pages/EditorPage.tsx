@@ -16,11 +16,41 @@ export default function EditorPage() {
   }, []);
 
   const loadDocument = async () => {
-    const response = await api.get(
-      `/documents/${id}`
+    try {
+      const response = await api.get(
+        `/documents/${id}`
+      );
+
+      setDocument(response.data);
+    } catch (error) {
+      console.error(error);
+
+      alert("Document not found");
+    }
+  };
+
+  const renameDocument = async () => {
+    const title = prompt(
+      "Enter new document name",
+      document?.title
     );
 
-    setDocument(response.data);
+    if (!title?.trim()) {
+      return;
+    }
+
+    try {
+      const response = await api.patch(
+        `/documents/${id}`,
+        {
+          title: title.trim(),
+        }
+      );
+
+      setDocument(response.data);
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const saveContent = async (
@@ -43,6 +73,10 @@ export default function EditorPage() {
       <h1>{document.title}</h1>
 
       <ShareModal documentId={document.id} />
+
+      <button onClick={renameDocument}>
+        Rename
+      </button>
 
       <Editor
         content={document.content}

@@ -1,17 +1,34 @@
 import { Request, Response } from "express";
 import { prisma } from "../config/prisma.js";
+import { createDocumentSchema } from "../validators/document.validator.js";
+import { renameDocumentSchema } from "../validators/document.validator.js";
+import { updateContentSchema } from "../validators/document.validator.js";
+import { shareSchema } from "../validators/share.validator.js";
 
 export const createDocument = async (
     req: Request,
     res: Response
 ) => {
-    try {
-        const document = await prisma.document.create({
-            data: {
-                title: req.body.title || "Untitled Document",
-                ownerId: req.user!.userId,
-            },
+    const result =
+        createDocumentSchema.safeParse(req.body);
+
+    if (!result.success) {
+        return res.status(400).json({
+            message: "Invalid input",
+            errors: result.error.flatten(),
         });
+    }
+
+    try {
+        const { title } = result.data;
+
+        const document =
+            await prisma.document.create({
+                data: {
+                    title,
+                    ownerId: req.user!.userId,
+                },
+            });
 
         return res.status(201).json(document);
     } catch (error) {
@@ -108,11 +125,32 @@ export const updateDocumentContent = async (
     req: Request,
     res: Response
 ) => {
+
+    const result = updateContentSchema.safeParse(req.body);
+
+    if (!result.success) {
+        return res.status(400).json({
+            message: "Invalid input",
+            errors: result.error.flatten(),
+        });
+    }
+
     try {
         const document = await prisma.document.findFirst({
             where: {
                 id: req.params.id as string,
-                ownerId: req.user!.userId,
+                OR: [
+                    {
+                        ownerId: req.user!.userId,
+                    },
+                    {
+                        shares: {
+                            some: {
+                                userId: req.user!.userId,
+                            },
+                        },
+                    },
+                ],
             },
         });
 
@@ -122,13 +160,15 @@ export const updateDocumentContent = async (
             });
         }
 
+        const { content } = result.data;
+
         const updatedDocument =
             await prisma.document.update({
                 where: {
                     id: document.id,
                 },
                 data: {
-                    content: req.body.content,
+                    content,
                 },
             });
 
@@ -146,11 +186,32 @@ export const renameDocument = async (
     req: Request,
     res: Response
 ) => {
+    const result =
+        renameDocumentSchema.safeParse(req.body);
+
+    if (!result.success) {
+        return res.status(400).json({
+            message: "Invalid input",
+            errors: result.error.flatten(),
+        });
+    }
+
     try {
         const document = await prisma.document.findFirst({
             where: {
                 id: req.params.id as string,
-                ownerId: req.user!.userId,
+                OR: [
+                    {
+                        ownerId: req.user!.userId,
+                    },
+                    {
+                        shares: {
+                            some: {
+                                userId: req.user!.userId,
+                            },
+                        },
+                    },
+                ],
             },
         });
 
@@ -160,13 +221,15 @@ export const renameDocument = async (
             });
         }
 
+        const { title } = result.data;
+
         const updatedDocument =
             await prisma.document.update({
                 where: {
                     id: document.id,
                 },
                 data: {
-                    title: req.body.title,
+                    title,
                 },
             });
 
@@ -184,8 +247,18 @@ export const shareDocument = async (
     req: Request,
     res: Response
 ) => {
+
+    const result = shareSchema.safeParse(req.body);
+
+    if (!result.success) {
+        return res.status(400).json({
+            message: "Invalid input",
+            errors: result.error.flatten(),
+        });
+    }
+
     try {
-        const { email } = req.body;
+        const { email } = result.data;
 
         const document = await prisma.document.findFirst({
             where: {
@@ -240,6 +313,49 @@ export const shareDocument = async (
 
         return res.status(500).json({
             message: "Failed to share document",
+        });
+    }
+};
+
+export const deleteDocument = async (
+    req: Request,
+    res: Response
+) => {
+    try {
+        const document =
+            await prisma.document.findFirst({
+                where: {
+                    id: req.params.id as string,
+                    ownerId: req.user!.userId,
+                },
+            });
+
+        if (!document) {
+            return res.status(404).json({
+                message: "Document not found",
+            });
+        }
+
+        await prisma.share.deleteMany({
+            where: {
+                documentId: document.id,
+            },
+        });
+
+        await prisma.document.delete({
+            where: {
+                id: document.id,
+            },
+        });
+
+        return res.json({
+            message: "Document deleted",
+        });
+    } catch (error) {
+        console.error(error);
+
+        return res.status(500).json({
+            message: "Failed to delete document",
         });
     }
 };

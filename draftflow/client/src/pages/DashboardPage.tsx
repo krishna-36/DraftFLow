@@ -7,7 +7,10 @@ import FileUpload from "../components/FileUpload";
 
 export default function DashboardPage() {
   const [documents, setDocuments] =
-    useState<any>(null);
+    useState<any>({
+      owned: [],
+      shared: [],
+    });
 
   const navigate = useNavigate();
 
@@ -65,53 +68,71 @@ export default function DashboardPage() {
     }
   };
 
+  const logout = () => {
+    localStorage.removeItem("token");
+
+    navigate("/");
+  };
+
   return (
     <div>
       <h1>Dashboard</h1>
 
-      <button onClick={createDocument}>
+      <button onClick={logout} style={{ marginLeft: "90%" }}>
+        Logout
+      </button>
+
+      <button onClick={createDocument} style={{ margin: "20px" }}>
         New Document
       </button>
 
       <FileUpload />
 
-      <h2>Owned Documents</h2>
+      <h2 style={{ margin: "20px" }}>Owned Documents</h2>
 
-      {documents?.owned?.map((doc: any) => (
-        <div
-          key={doc.id}
-          style={{
-            border: "1px solid #ccc",
-            padding: "12px",
-            marginBottom: "12px",
-            cursor: "pointer",
-            gap: "20px",
-          }}
-        >
-          <h3>{doc.title}</h3>
-
-          <button style={{marginRight:"20px"}}
-            onClick={() =>
-              navigate(`/documents/${doc.id}`)
-            }
+      {documents?.owned?.length === 0 && (
+        <p>
+          No documents yet.
+          Create your first document.
+        </p>
+      )}
+      <div style={{display:"flex", flexDirection:"row", justifyContent:"center", width:"400px", }}>
+        {documents?.owned?.map((doc: any) => (
+          <div
+            key={doc.id}
+            style={{
+              border: "1px solid #ccc",
+              // padding: "12px",
+              // marginBottom: "12px",
+              // cursor: "pointer",
+              // gap: "20px",
+              width: "200px",
+            }}
           >
-            Open
-          </button>
+            <h3>{doc.title}</h3>
 
-          <button
-            onClick={() =>
-              deleteDocument(doc.id)
-            }
-          >
-            Delete
-          </button>
+            <button
+              onClick={() =>
+                navigate(`/documents/${doc.id}`)
+              }
+            >
+              Open
+            </button>
 
-        </div>
-      ))}
+            <button
+              onClick={() =>
+                deleteDocument(doc.id)
+              }
+            >
+              Delete
+            </button>
 
+          </div>))}
+      </div>
+      
+      
 
-
-      <h2>Shared Documents</h2>
+      <h2 style={{ margin: "20px" }}>Shared Documents</h2>
 
       {documents?.shared?.map((doc: any) => (
         <div
@@ -136,13 +157,13 @@ export default function DashboardPage() {
             Open
           </button>
 
-          <button
+          {/* <button
             onClick={() =>
               deleteDocument(doc.id)
             }
           >
             Delete
-          </button>
+          </button> */}
 
         </div>
       ))}

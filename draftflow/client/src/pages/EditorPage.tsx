@@ -11,6 +11,9 @@ export default function EditorPage() {
   const [document, setDocument] =
     useState<any>(null);
 
+  const [saveStatus, setSaveStatus] =
+    useState("Saved");
+
   useEffect(() => {
     loadDocument();
   }, []);
@@ -56,12 +59,20 @@ export default function EditorPage() {
   const saveContent = async (
     content: string
   ) => {
-    await api.put(
-      `/documents/${id}/content`,
-      {
-        content,
-      }
-    );
+    setSaveStatus("Saving...");
+
+    try {
+      await api.put(
+        `/documents/${id}/content`,
+        {
+          content,
+        }
+      );
+
+      setSaveStatus("Saved");
+    } catch {
+      setSaveStatus("Failed");
+    }
   };
 
   if (!document) {
@@ -71,6 +82,8 @@ export default function EditorPage() {
   return (
     <div>
       <h1>{document.title}</h1>
+
+      <p>{saveStatus}</p>
 
       <ShareModal documentId={document.id} />
 

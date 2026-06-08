@@ -38,8 +38,8 @@ model Share {
   userId     String
   documentId String
 
-  user       User @relation(fields: [userId], references: [id])
-  document   Document @relation(fields: [documentId], references: [id])
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
 
   @@unique([userId, documentId])
 }

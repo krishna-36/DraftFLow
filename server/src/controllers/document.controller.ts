@@ -336,12 +336,6 @@ export const deleteDocument = async (
             });
         }
 
-        await prisma.share.deleteMany({
-            where: {
-                documentId: document.id,
-            },
-        });
-
         await prisma.document.delete({
             where: {
                 id: document.id,
